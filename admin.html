@@ -668,6 +668,15 @@
         URL.revokeObjectURL(url);
       });
 
+      // Support direct admin link via #key=... or ?key=... (clears URL after reading)
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      const queryParams = new URLSearchParams(window.location.search);
+      const urlKey = hashParams.get('key') || queryParams.get('key');
+      if (urlKey) {
+        adminPass = urlKey;
+        try { history.replaceState(null, '', window.location.pathname); } catch {}
+      }
+
       if (adminPass) {
         authenticateAndLoad(adminPass, true);
       } else {
