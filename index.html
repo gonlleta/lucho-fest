@@ -801,7 +801,11 @@
           message: document.getElementById('guestMessage').value.trim()
         };
 
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = 'Guardando...';
         await saveRsvp(entry);
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = going ? '🔥 ¡Confirmar asistencia!' : '💬 Enviar aviso';
         lastSubmission = entry;
 
         document.getElementById('successEmoji').textContent = going ? '🔥🏊‍♂️' : '💛';

@@ -276,6 +276,20 @@
       padding: 8px 10px;
     }
 
+    .toast-new {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 50;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      color: #031525;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -363,6 +377,8 @@
     <div id="responsesList" style="display:flex;flex-direction:column;gap:10px;"></div>
   </div>
 
+  <div id="liveToast" class="toast-new hidden"></div>
+
   <script>
     (function () {
       const RSVPS_KEY = 'lucho17_rsvps_v1';
@@ -372,6 +388,10 @@
       let rsvps = [];
       let activeFilter = 'all';
       let cloudConfigured = false;
+      let knownIds = new Set();
+      let hasLoadedOnce = false;
+      let pollTimer = null;
+      let toastTimer = null;
 
       const loginView = document.getElementById('loginView');
       const dashboardView = document.getElementById('dashboardView');
@@ -379,6 +399,49 @@
       const loginError = document.getElementById('loginError');
       const storageBadge = document.getElementById('storageBadge');
       const storageWarning = document.getElementById('storageWarning');
+      const liveToast = document.getElementById('liveToast');
+
+      function showToast(msg) {
+        liveToast.textContent = msg;
+        liveToast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => liveToast.classList.add('hidden'), 4500);
+      }
+
+      function applyIncomingRsvps(nextList) {
+        if (hasLoadedOnce) {
+          const added = nextList.filter(item => item && item.id && !knownIds.has(item.id));
+          if (added.length > 0) {
+            const first = added[0];
+            showToast(first.attending
+              ? `🎉 ¡Confirmó ${first.guestName}!`
+              : `💬 Avisó ${first.guestName} (no puede ir)`);
+          }
+        }
+        knownIds = new Set(nextList.map(item => item && item.id).filter(Boolean));
+        const changed = !hasLoadedOnce || JSON.stringify(rsvps) !== JSON.stringify(nextList);
+        hasLoadedOnce = true;
+        if (changed) {
+          rsvps = nextList;
+          render();
+        }
+      }
+
+      function startLivePolling() {
+        stopLivePolling();
+        pollTimer = setInterval(() => {
+          if (!document.hidden && adminPass) {
+            authenticateAndLoad(adminPass, true);
+          }
+        }, 4000);
+      }
+
+      function stopLivePolling() {
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      }
 
       function readLocal() {
         try {
@@ -439,19 +502,22 @@
             cloudConfigured = Boolean(data.configured);
 
             if (cloudConfigured) {
-              rsvps = Array.isArray(data.items) ? data.items : [];
+              const incoming = Array.isArray(data.items) ? data.items : [];
               storageWarning.classList.add('hidden');
+              const nowStr = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
               storageBadge.textContent = data.backend === 'local-file'
-                ? '🟢 Conectado al servidor local'
-                : '🟢 Conectado a la nube (' + data.backend + ')';
+                ? `🟢 En vivo (servidor local · ${nowStr})`
+                : `🟢 En vivo (nube: ${data.backend} · ${nowStr})`;
+              showDashboard();
+              applyIncomingRsvps(incoming);
             } else {
-              rsvps = readLocal();
               storageWarning.classList.remove('hidden');
               storageBadge.textContent = '🟡 Sin base de datos conectada (solo este navegador)';
+              showDashboard();
+              applyIncomingRsvps(readLocal());
             }
 
-            showDashboard();
-            render();
+            startLivePolling();
             return;
           }
         } catch {}
@@ -461,11 +527,11 @@
           adminPass = password;
           sessionStorage.setItem(AUTH_KEY, password);
           cloudConfigured = false;
-          rsvps = readLocal();
           storageWarning.classList.remove('hidden');
           storageBadge.textContent = '🟡 Modo local (este navegador)';
           showDashboard();
-          render();
+          applyIncomingRsvps(readLocal());
+          startLivePolling();
         } else {
           showLogin(silent ? '' : 'Contraseña incorrecta.');
         }
@@ -485,10 +551,25 @@
       });
 
       document.getElementById('btnLogout').addEventListener('click', () => {
+        stopLivePolling();
         sessionStorage.removeItem(AUTH_KEY);
         adminPass = '';
+        hasLoadedOnce = false;
+        knownIds = new Set();
         document.getElementById('adminPassword').value = '';
         showLogin('');
+      });
+
+      // Instant refresh when another tab saves to localStorage or when returning to this tab
+      window.addEventListener('storage', (e) => {
+        if (e.key === RSVPS_KEY && adminPass && !cloudConfigured) {
+          applyIncomingRsvps(readLocal());
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && adminPass) {
+          authenticateAndLoad(adminPass, true);
+        }
       });
 
       async function deleteOne(id) {
