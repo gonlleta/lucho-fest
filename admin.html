@@ -13,13 +13,13 @@
       --border-strong: rgba(56, 189, 248, 0.45);
       --text: #f0f9ff;
       --muted: #94b8d3;
+      --placeholder: #6284a0;
       --cyan: #22d3ee;
       --coral: #fb7185;
       --amber: #fbbf24;
       --emerald: #34d399;
       --danger: #f87171;
       --radius-xl: 22px;
-      --radius-lg: 16px;
       --radius-md: 12px;
     }
 
@@ -45,6 +45,42 @@
       gap: 16px;
     }
 
+    .login-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      text-align: center;
+    }
+
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(7, 19, 31, 0.8);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .input::placeholder { color: var(--placeholder); }
+    .input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15); }
+
     .header-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -62,9 +98,9 @@
 
     .btn-primary {
       border: 0;
-      padding: 9px 15px;
+      padding: 10px 16px;
       border-radius: 12px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       color: #031525;
@@ -72,6 +108,7 @@
       text-decoration: none;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
     }
     .btn-primary:hover { filter: brightness(1.08); }
@@ -92,6 +129,31 @@
       transition: all 0.16s ease;
     }
     .btn-ghost:hover { border-color: var(--border-strong); background: rgba(56, 189, 248, 0.12); }
+
+    .notice-banner {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #fef3c7;
+    }
+    .notice-banner strong { color: var(--amber); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: rgba(7, 19, 31, 0.6);
+      color: var(--muted);
+    }
 
     .kpi-grid {
       display: grid;
@@ -149,12 +211,7 @@
       padding: 12px 14px;
     }
 
-    .filter-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
+    .filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
     .filter-btn {
       border: 1px solid var(--border);
       background: rgba(7, 19, 31, 0.7);
@@ -165,11 +222,7 @@
       border-radius: 999px;
       cursor: pointer;
     }
-    .filter-btn.active {
-      background: var(--cyan);
-      color: #031525;
-      border-color: transparent;
-    }
+    .filter-btn.active { background: var(--cyan); color: #031525; border-color: transparent; }
 
     .guest-card {
       background: var(--card);
@@ -212,21 +265,55 @@
       color: var(--amber);
     }
 
+    .error-msg {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fecaca;
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <!-- Admin Login Gate -->
+  <section id="loginView" class="login-shell">
+    <form id="loginForm" class="login-card">
+      <div style="font-size:36px;">🔐</div>
+      <div>
+        <h1 style="margin:0;font-size:21px;font-weight:900;">Acceso Admin — LUCHO #17</h1>
+        <p style="margin:5px 0 0;font-size:13px;color:var(--muted);">Ingresá la contraseña para ver las confirmaciones y restricciones alimenticias.</p>
+      </div>
+      <input id="adminPassword" class="input" type="password" placeholder="Contraseña de admin" autocomplete="current-password" required />
+      <p id="loginError" class="error-msg hidden"></p>
+      <button id="btnLogin" type="submit" class="btn-primary" style="width:100%;padding:12px;">Entrar al panel</button>
+      <a href="/" style="font-size:12px;color:var(--muted);text-decoration:none;">← Volver a la invitación</a>
+    </form>
+  </section>
+
+  <!-- Admin Dashboard -->
+  <div id="dashboardView" class="container hidden">
     <header class="header-card">
       <div>
         <h1 class="header-title">🔐 Panel Admin — LUCHO #17</h1>
         <p class="header-sub">Martes 8 de Diciembre · 12:00 a 19:00 hs · Quinta el Zorzal, Campana</p>
+        <span id="storageBadge" class="status-pill">⏳ Conectando...</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         <button id="btnRefresh" type="button" class="btn-ghost">🔄 Actualizar</button>
-        <a href="./index.html" class="btn-ghost">🎈 Ver invitación</a>
+        <a href="/" class="btn-ghost">🎈 Ver invitación</a>
+        <button id="btnLogout" type="button" class="btn-ghost">Salir</button>
       </div>
     </header>
+
+    <div id="storageWarning" class="notice-banner hidden">
+      <strong>⚠️ Falta conectar la base de datos en Vercel</strong> para recibir respuestas desde los celulares de tus invitados.<br />
+      En tu proyecto de Vercel: abrí <strong>Storage → Create Database → Upstash Redis</strong> (o <strong>Blob</strong>) → conectalo a <strong>lucho-fest</strong> y hacé <strong>Redeploy</strong>. Mientras tanto, acá solo se ven las pruebas guardadas en este navegador.
+    </div>
 
     <div class="kpi-grid">
       <div class="kpi-card">
@@ -279,9 +366,19 @@
   <script>
     (function () {
       const RSVPS_KEY = 'lucho17_rsvps_v1';
+      const AUTH_KEY = 'lucho17_admin_pass_v1';
+
+      let adminPass = sessionStorage.getItem(AUTH_KEY) || '';
       let rsvps = [];
       let activeFilter = 'all';
-      let usingServerApi = false;
+      let cloudConfigured = false;
+
+      const loginView = document.getElementById('loginView');
+      const dashboardView = document.getElementById('dashboardView');
+      const loginForm = document.getElementById('loginForm');
+      const loginError = document.getElementById('loginError');
+      const storageBadge = document.getElementById('storageBadge');
+      const storageWarning = document.getElementById('storageWarning');
 
       function readLocal() {
         try {
@@ -305,30 +402,105 @@
           .replace(/'/g, '&#39;');
       }
 
-      async function loadRsvps() {
+      function showLogin(errorText) {
+        dashboardView.classList.add('hidden');
+        loginView.classList.remove('hidden');
+        if (errorText) {
+          loginError.textContent = errorText;
+          loginError.classList.remove('hidden');
+        } else {
+          loginError.classList.add('hidden');
+        }
+      }
+
+      function showDashboard() {
+        loginView.classList.add('hidden');
+        dashboardView.classList.remove('hidden');
+      }
+
+      async function authenticateAndLoad(password, silent) {
         try {
-          const res = await fetch('./api/rsvps', { cache: 'no-store' });
+          const res = await fetch('/api/rsvps', {
+            cache: 'no-store',
+            headers: { 'x-admin-password': password }
+          });
+
+          if (res.status === 401) {
+            sessionStorage.removeItem(AUTH_KEY);
+            adminPass = '';
+            showLogin(silent ? '' : 'Contraseña incorrecta. Probá de nuevo.');
+            return;
+          }
+
           if (res.ok) {
             const data = await res.json();
-            if (Array.isArray(data)) {
-              usingServerApi = true;
-              rsvps = data;
-              render();
-              return;
+            adminPass = password;
+            sessionStorage.setItem(AUTH_KEY, password);
+            cloudConfigured = Boolean(data.configured);
+
+            if (cloudConfigured) {
+              rsvps = Array.isArray(data.items) ? data.items : [];
+              storageWarning.classList.add('hidden');
+              storageBadge.textContent = data.backend === 'local-file'
+                ? '🟢 Conectado al servidor local'
+                : '🟢 Conectado a la nube (' + data.backend + ')';
+            } else {
+              rsvps = readLocal();
+              storageWarning.classList.remove('hidden');
+              storageBadge.textContent = '🟡 Sin base de datos conectada (solo este navegador)';
             }
+
+            showDashboard();
+            render();
+            return;
           }
         } catch {}
 
-        usingServerApi = false;
-        rsvps = readLocal();
-        render();
+        // Offline / pure static fallback (no /api/rsvps)
+        if (password === 'lucho17') {
+          adminPass = password;
+          sessionStorage.setItem(AUTH_KEY, password);
+          cloudConfigured = false;
+          rsvps = readLocal();
+          storageWarning.classList.remove('hidden');
+          storageBadge.textContent = '🟡 Modo local (este navegador)';
+          showDashboard();
+          render();
+        } else {
+          showLogin(silent ? '' : 'Contraseña incorrecta.');
+        }
       }
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        loginError.classList.add('hidden');
+        const pwd = document.getElementById('adminPassword').value;
+        if (!pwd) return;
+        const btn = document.getElementById('btnLogin');
+        btn.textContent = 'Verificando...';
+        btn.disabled = true;
+        await authenticateAndLoad(pwd, false);
+        btn.textContent = 'Entrar al panel';
+        btn.disabled = false;
+      });
+
+      document.getElementById('btnLogout').addEventListener('click', () => {
+        sessionStorage.removeItem(AUTH_KEY);
+        adminPass = '';
+        document.getElementById('adminPassword').value = '';
+        showLogin('');
+      });
 
       async function deleteOne(id) {
         rsvps = rsvps.filter(x => x.id !== id);
         writeLocal(rsvps);
-        if (usingServerApi) {
-          try { await fetch(`./api/rsvps/${encodeURIComponent(id)}`, { method: 'DELETE' }); } catch {}
+        if (cloudConfigured) {
+          try {
+            await fetch('/api/rsvps?id=' + encodeURIComponent(id), {
+              method: 'DELETE',
+              headers: { 'x-admin-password': adminPass }
+            });
+          } catch {}
         }
         render();
       }
@@ -338,8 +510,13 @@
         if (!confirm('¿Seguro que querés borrar todas las respuestas?')) return;
         rsvps = [];
         writeLocal([]);
-        if (usingServerApi) {
-          try { await fetch('./api/rsvps', { method: 'DELETE' }); } catch {}
+        if (cloudConfigured) {
+          try {
+            await fetch('/api/rsvps', {
+              method: 'DELETE',
+              headers: { 'x-admin-password': adminPass }
+            });
+          } catch {}
         }
         render();
       }
@@ -448,7 +625,9 @@
         });
       });
 
-      document.getElementById('btnRefresh').addEventListener('click', loadRsvps);
+      document.getElementById('btnRefresh').addEventListener('click', () => {
+        if (adminPass) authenticateAndLoad(adminPass, true);
+      });
       document.getElementById('btnClearAll').addEventListener('click', clearAll);
 
       document.getElementById('btnCopyAll').addEventListener('click', async () => {
@@ -489,7 +668,11 @@
         URL.revokeObjectURL(url);
       });
 
-      loadRsvps();
+      if (adminPass) {
+        authenticateAndLoad(adminPass, true);
+      } else {
+        showLogin('');
+      }
     })();
   </script>
 </body>

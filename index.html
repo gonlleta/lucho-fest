@@ -647,6 +647,11 @@
 
   <script>
     (function () {
+      if (new URLSearchParams(window.location.search).has('admin')) {
+        window.location.replace('/admin');
+        return;
+      }
+
       const RSVPS_KEY = 'lucho17_rsvps_v1';
       let attendState = 'si';
       let selectedDiets = new Set(['Ninguna']);
@@ -755,9 +760,9 @@
         current.unshift(entry);
         writeJSON(RSVPS_KEY, current);
 
-        // Also persist to local Node server API if available
+        // Also persist to backend API (Vercel / local server) if available
         try {
-          await fetch('./api/rsvps', {
+          await fetch('/api/rsvps', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(entry)

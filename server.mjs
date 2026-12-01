@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = 8717;
 const DATA_FILE = path.join(__dirname, 'rsvps.json');
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'lucho17';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -40,12 +41,18 @@ function sendJson(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-const server = http.createServer((req, res) => {
-  const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+function checkAdmin(req) {
+  return (req.headers['x-admin-password'] || '') === ADMIN_PASSWORD;
+}
 
-  // Simple local RSVP API for admin.html
+const server = http.createServer((req, res) => {
+  const fullUrl = new URL(req.url || '/', `http://localhost:${PORT}`);
+  const urlPath = decodeURIComponent(fullUrl.pathname);
+
+  // Local RSVP API matching Vercel /api/rsvps contract
   if (urlPath === '/api/rsvps' && req.method === 'GET') {
-    return sendJson(res, 200, readRsvps());
+    if (!checkAdmin(req)) return sendJson(res, 401, { error: 'Contraseña incorrecta' });
+    return sendJson(res, 200, { configured: true, backend: 'local-file', items: readRsvps() });
   }
 
   if (urlPath === '/api/rsvps' && req.method === 'POST') {
@@ -60,7 +67,7 @@ const server = http.createServer((req, res) => {
         const list = readRsvps();
         list.unshift(entry);
         writeRsvps(list);
-        sendJson(res, 201, entry);
+        sendJson(res, 201, { ok: true, configured: true, entry });
       } catch {
         sendJson(res, 400, { error: 'Invalid JSON' });
       }
@@ -69,24 +76,21 @@ const server = http.createServer((req, res) => {
   }
 
   if (urlPath === '/api/rsvps' && req.method === 'DELETE') {
-    writeRsvps([]);
-    return sendJson(res, 200, { ok: true });
+    if (!checkAdmin(req)) return sendJson(res, 401, { error: 'Contraseña incorrecta' });
+    const id = fullUrl.searchParams.get('id');
+    if (id) {
+      writeRsvps(readRsvps().filter(item => item.id !== id));
+    } else {
+      writeRsvps([]);
+    }
+    return sendJson(res, 200, { ok: true, configured: true });
   }
 
-  if (urlPath.startsWith('/api/rsvps/') && req.method === 'DELETE') {
-    const id = urlPath.slice('/api/rsvps/'.length);
-    const list = readRsvps().filter(item => item.id !== id);
-    writeRsvps(list);
-    return sendJson(res, 200, { ok: true });
-  }
+  // Rewrite /admin -> /admin.html
+  const relPath = urlPath === '/'
+    ? 'index.html'
+    : (urlPath === '/admin' || urlPath === '/admin/' ? 'admin.html' : urlPath.replace(/^\/+/, ''));
 
-  // Shortcut /admin -> /admin.html
-  if (urlPath === '/admin' || urlPath === '/admin/') {
-    res.writeHead(302, { Location: '/admin.html' });
-    return res.end();
-  }
-
-  const relPath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
   const filePath = path.resolve(__dirname, relPath);
 
   if (!filePath.startsWith(__dirname) || path.basename(filePath) === 'rsvps.json') {
