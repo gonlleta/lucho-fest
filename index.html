@@ -10,7 +10,6 @@
       --bg: #07131f;
       --bg-elev: #0d1f31;
       --card: rgba(13, 31, 49, 0.88);
-      --card-solid: #0f2438;
       --border: rgba(56, 189, 248, 0.22);
       --border-strong: rgba(56, 189, 248, 0.45);
       --text: #f0f9ff;
@@ -50,69 +49,13 @@
       gap: 16px;
     }
 
-    /* Top bar */
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--card);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 8px;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 13px;
-      padding: 9px 14px;
-      border-radius: 12px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: all 0.18s ease;
-    }
-
-    .tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
-    .tab-btn.active {
-      background: linear-gradient(135deg, #0ea5e9, #06b6d4);
-      color: #031525;
-      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
-    }
-
-    .badge-count {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 20px;
-      height: 20px;
-      padding: 0 6px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      background: rgba(255, 255, 255, 0.18);
-      color: inherit;
-    }
-
     .btn-ghost {
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.04);
       color: var(--text);
       font-size: 12px;
       font-weight: 700;
-      padding: 8px 13px;
+      padding: 9px 14px;
       border-radius: 12px;
       cursor: pointer;
       transition: all 0.18s ease;
@@ -504,85 +447,6 @@
       gap: 10px;
     }
 
-    /* Dashboard */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
-    @media (max-width: 600px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    .kpi-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-    }
-    .kpi-label { margin: 0; font-size: 12px; color: var(--muted); font-weight: 600; }
-    .kpi-num { margin: 4px 0 0; font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
-
-    .dash-two {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    @media (max-width: 600px) {
-      .dash-two { grid-template-columns: 1fr; }
-    }
-
-    .row-stat {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 0;
-      border-bottom: 1px solid rgba(56, 189, 248, 0.12);
-      font-size: 13px;
-    }
-    .row-stat:last-child { border-bottom: 0; }
-
-    .guest-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .guest-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .tag-ok {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      background: rgba(52, 211, 153, 0.16);
-      color: var(--emerald);
-    }
-    .tag-no {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      background: rgba(148, 184, 211, 0.16);
-      color: var(--muted);
-    }
-    .tag-diet {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      background: rgba(251, 191, 36, 0.18);
-      color: var(--amber);
-    }
-
     .hidden { display: none !important; }
 
     /* Confetti */
@@ -612,289 +476,178 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <audio id="bgAudio" src="./music.mp3" preload="auto" loop></audio>
 
-    <!-- Top Navigation Bar -->
-    <nav class="topbar">
-      <div class="tabs" role="tablist">
-        <button id="tabInvite" type="button" class="tab-btn active" role="tab" aria-selected="true">
-          🏊‍♂️ Invitación y RSVP
-        </button>
-        <button id="tabResponses" type="button" class="tab-btn" role="tab" aria-selected="false">
-          📋 Respuestas <span id="badgeCount" class="badge-count">0</span>
-        </button>
-      </div>
-      <button id="btnToggleEdit" type="button" class="btn-ghost">✏️ Editar datos</button>
-    </nav>
-
-    <audio id="bgAudio" src="./music.mp3" preload="auto" loop></audio>
-
-    <!-- Collapsible Organizer Event Editor -->
-    <section id="editorPanel" class="card card-pad hidden fade-up">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
-        <div>
-          <h3 style="margin:0;font-size:15px;font-weight:800;">Personalizá los datos del cumple</h3>
-          <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">Se guardan localmente y se actualizan al instante.</p>
-        </div>
-        <button id="btnCloseEdit" type="button" class="btn-ghost">Cerrar ✕</button>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label for="editDate">Fecha</label>
-          <input id="editDate" class="input" type="text" />
-        </div>
-        <div class="field">
-          <label for="editTime">Horario</label>
-          <input id="editTime" class="input" type="text" />
-        </div>
-        <div class="field" style="grid-column:1 / -1;">
-          <label for="editAddress">Dirección / Lugar</label>
-          <input id="editAddress" class="input" type="text" />
-        </div>
-        <div class="field">
-          <label for="editWhatsapp">WhatsApp para confirmaciones (opcional)</label>
-          <input id="editWhatsapp" class="input" type="tel" placeholder="Ej: 5491112345678" />
-        </div>
-        <div class="field">
-          <label for="editNote">Nota extra (opcional)</label>
-          <input id="editNote" class="input" type="text" placeholder="Ej: Confirmar antes del jueves" />
-        </div>
-      </div>
-      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
-        <button id="btnSaveDetails" type="button" class="btn-primary" style="width:auto;padding:10px 20px;font-size:13px;">Guardar cambios</button>
-      </div>
-    </section>
-
-    <!-- VIEW 1: INVITATION & QUESTIONNAIRE -->
-    <main id="viewInvite" style="display:flex;flex-direction:column;gap:16px;">
-
-      <!-- Hero Invitation Card -->
-      <article class="card">
-        <div class="hero">
-          <div class="hero-glow"></div>
-          <div class="hero-content">
-            <span class="hero-pill">☀️ Pool Party · Cumpleaños 🏊‍♂️</span>
-            <h1 class="hero-title">LUCHO <span>#17</span></h1>
-            <p class="hero-sub">
-              ¡Vení a festejar mis 17! Pileta, música, comida rica y la mejor onda para pasarla increíble.
-            </p>
-            <div class="hero-tags">
-              <span class="hero-tag">🏊‍♂️ Hay pileta</span>
-              <span class="hero-tag">🎶 Música</span>
-              <span class="hero-tag">🍔 Comida &amp; torta</span>
-            </div>
-          </div>
-          <!-- Animated Pool Wave Divider -->
-          <svg class="wave-svg" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0,45 C180,95 360,5 600,48 C840,92 1020,12 1200,48 L1200,100 L0,100 Z" fill="rgba(34,211,238,0.28)" />
-            <path d="M0,65 C220,25 420,96 660,55 C900,15 1060,82 1200,58 L1200,100 L0,100 Z" fill="#0d1f31" />
-          </svg>
-        </div>
-
-        <div class="card-pad">
-          <div class="info-grid">
-            <div class="info-box">
-              <span class="info-icon" aria-hidden="true">📅</span>
-              <div>
-                <p class="info-label">Día</p>
-                <p id="displayDate" class="info-value"></p>
-              </div>
-            </div>
-            <div class="info-box">
-              <span class="info-icon" aria-hidden="true">⏰</span>
-              <div>
-                <p class="info-label">Horario</p>
-                <p id="displayTime" class="info-value"></p>
-              </div>
-            </div>
-            <div class="info-box">
-              <span class="info-icon" aria-hidden="true">📍</span>
-              <div>
-                <p class="info-label">Lugar</p>
-                <p id="displayAddress" class="info-value"></p>
-                <a id="mapsLink" href="#" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--cyan);text-decoration:none;">🗺️ Ver en Google Maps ↗</a>
-              </div>
-            </div>
-          </div>
-
-          <div class="pool-box">
-            <p class="pool-title">🌊 ¡Hay pileta! Qué traer:</p>
-            <div class="pill-list">
-              <span class="pill-item">🩳 Malla / bikini</span>
-              <span class="pill-item">🏖️ Toalla</span>
-              <span class="pill-item">🩴 Ojotas</span>
-              <span class="pill-item">🧴 Protector solar</span>
-              <span class="pill-item">👕 Ropa seca para después</span>
-            </div>
-            <p id="displayNoteWrap" class="note-line hidden">ℹ️ <span id="displayNote"></span></p>
+  <main class="container">
+    <!-- Hero Invitation Card -->
+    <article class="card">
+      <div class="hero">
+        <div class="hero-glow"></div>
+        <div class="hero-content">
+          <span class="hero-pill">☀️ Pool Party · Cumpleaños 🏊‍♂️</span>
+          <h1 class="hero-title">LUCHO <span>#17</span></h1>
+          <p class="hero-sub">
+            ¡Vení a festejar mis 17! Pileta, música, comida rica y la mejor onda para pasarla increíble.
+          </p>
+          <div class="hero-tags">
+            <span class="hero-tag">🏊‍♂️ Hay pileta</span>
+            <span class="hero-tag">🎶 Música</span>
+            <span class="hero-tag">🍔 Comida &amp; torta</span>
           </div>
         </div>
-      </article>
+        <!-- Animated Pool Wave Divider -->
+        <svg class="wave-svg" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,45 C180,95 360,5 600,48 C840,92 1020,12 1200,48 L1200,100 L0,100 Z" fill="rgba(34,211,238,0.28)" />
+          <path d="M0,65 C220,25 420,96 660,55 C900,15 1060,82 1200,58 L1200,100 L0,100 Z" fill="#0d1f31" />
+        </svg>
+      </div>
 
-      <!-- RSVP & Dietary Restrictions Questionnaire -->
-      <section class="card card-pad" style="position:relative;">
-        <div id="confettiLayer" class="confetti-layer"></div>
-
-        <form id="rsvpForm" novalidate>
-          <div class="section-head">
-            <h2>📝 Confirmá tu asistencia</h2>
-            <p>Avisame si venís y si tenés alguna restricción alimenticia así organizamos todo para que nadie se quede sin comer.</p>
-          </div>
-
-          <div class="form-stack">
-            <!-- 1. Attendance -->
+      <div class="card-pad">
+        <div class="info-grid">
+          <div class="info-box">
+            <span class="info-icon" aria-hidden="true">📅</span>
             <div>
-              <p class="step-label">1. ¿Venís? *</p>
-              <div class="attend-grid">
-                <button type="button" class="attend-card selected" data-attend="si">
-                  ✓ Sí, voy
-                </button>
-                <button type="button" class="attend-card" data-attend="no">
-                  ✕ No puedo ir
-                </button>
-              </div>
+              <p class="info-label">Día</p>
+              <p class="info-value">Martes 8 de Diciembre</p>
             </div>
-
-            <!-- Guest details -->
-            <div class="grid-2">
-              <div class="field">
-                <label for="guestName">Tu nombre y apellido *</label>
-                <input id="guestName" class="input" type="text" required placeholder="Ej: Tomás Martínez" />
-              </div>
-              <div class="field">
-                <label for="guestContact">WhatsApp o Instagram (opcional)</label>
-                <input id="guestContact" class="input" type="text" placeholder="Ej: @tomi.m o 11 5555-1234" />
-              </div>
-            </div>
-
-            <div id="attendingOnly" style="display:flex;flex-direction:column;gap:18px;">
-              <hr class="divider" />
-
-              <!-- 2. Dietary Restrictions -->
-              <div>
-                <p class="step-label">2. ¿Tenés alguna restricción alimenticia o alergia? 🍕🎂</p>
-                <p style="margin:0 0 10px;font-size:12px;color:var(--muted);">
-                  Elegí todas las que apliquen así preparamos opciones aptas.
-                </p>
-                <div id="dietChips" class="chip-group">
-                  <button type="button" class="chip diet-chip active" data-diet="Ninguna">✅ Sin restricciones</button>
-                  <button type="button" class="chip diet-chip" data-diet="Celíaco / Sin TACC">🌾 Celíaco / Sin TACC</button>
-                  <button type="button" class="chip diet-chip" data-diet="Sin lactosa">🥛 Sin lactosa</button>
-                  <button type="button" class="chip diet-chip" data-diet="Vegetariano">🥦 Vegetariano</button>
-                  <button type="button" class="chip diet-chip" data-diet="Vegano">🌱 Vegano</button>
-                  <button type="button" class="chip diet-chip" data-diet="Alergia a frutos secos / maní">🥜 Alergia a frutos secos / maní</button>
-                  <button type="button" class="chip diet-chip" data-diet="Otra alergia / intolerancia">⚠️ Otra alergia / intolerancia</button>
-                </div>
-                <div class="field" style="margin-top:12px;">
-                  <label for="dietNotes">Aclaraciones de comida o alergias (opcional)</label>
-                  <textarea id="dietNotes" class="textarea" placeholder="Ej: Alergia al huevo o mariscos, no como carne de cerdo..."></textarea>
-                </div>
-              </div>
-
-              <hr class="divider" />
-
-              <!-- 4. Song suggestion -->
-              <div class="field">
-                <label for="songRequest">🎵 ¿Qué tema no puede faltar en la playlist? (opcional)</label>
-                <input id="songRequest" class="input" type="text" placeholder="Ej: Artista - Canción" />
-              </div>
-            </div>
-
-            <!-- Message -->
-            <div class="field">
-              <label for="guestMessage">💬 Dejale un mensaje a Lucho (opcional)</label>
-              <input id="guestMessage" class="input" type="text" placeholder="Ej: ¡Feliz cumple crack! Nos vemos en la pile" />
-            </div>
-
-            <div id="formError" class="error-box hidden"></div>
-
-            <button id="btnSubmit" type="submit" class="btn-primary">🔥 ¡Confirmar asistencia!</button>
           </div>
-        </form>
+          <div class="info-box">
+            <span class="info-icon" aria-hidden="true">⏰</span>
+            <div>
+              <p class="info-label">Horario</p>
+              <p class="info-value">12:00 a 19:00 hs</p>
+            </div>
+          </div>
+          <div class="info-box">
+            <span class="info-icon" aria-hidden="true">📍</span>
+            <div>
+              <p class="info-label">Lugar</p>
+              <p class="info-value">Quinta el Zorzal, G. Rucci 429, B2804 Campana, Provincia de Buenos Aires</p>
+              <a href="https://www.google.com/maps/search/?api=1&query=Quinta%20el%20Zorzal%2C%20G.%20Rucci%20429%2C%20B2804%20Campana%2C%20Provincia%20de%20Buenos%20Aires"
+                 target="_blank" rel="noopener noreferrer"
+                 style="display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:var(--cyan);text-decoration:none;">
+                🗺️ Ver en Google Maps ↗
+              </a>
+            </div>
+          </div>
+        </div>
 
-        <!-- Success Confirmation View -->
-        <div id="successView" class="success-wrap hidden fade-up">
-          <div id="successEmoji" style="font-size:44px;">🎉🏊‍♂️</div>
+        <div class="pool-box">
+          <p class="pool-title">🌊 ¡Hay pileta! Qué traer:</p>
+          <div class="pill-list">
+            <span class="pill-item">🩳 Malla / bikini</span>
+            <span class="pill-item">🏖️ Toalla</span>
+            <span class="pill-item">🩴 Ojotas</span>
+            <span class="pill-item">🧴 Protector solar</span>
+            <span class="pill-item">👕 Ropa seca para después</span>
+          </div>
+          <p class="note-line">ℹ️ Confirmar asistencia con anticipación así organizamos bien la comida.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- RSVP & Dietary Restrictions Questionnaire -->
+    <section class="card card-pad" style="position:relative;">
+      <div id="confettiLayer" class="confetti-layer"></div>
+
+      <form id="rsvpForm" novalidate>
+        <div class="section-head">
+          <h2>📝 Confirmá tu asistencia</h2>
+          <p>Avisame si venís y si tenés alguna restricción alimenticia así organizamos todo para que nadie se quede sin comer.</p>
+        </div>
+
+        <div class="form-stack">
+          <!-- 1. Attendance -->
           <div>
-            <h3 id="successTitle" style="margin:0;font-size:21px;font-weight:900;"></h3>
-            <p id="successSub" style="margin:5px 0 0;font-size:13px;color:var(--muted);"></p>
+            <p class="step-label">1. ¿Venís? *</p>
+            <div class="attend-grid">
+              <button type="button" class="attend-card selected" data-attend="si">
+                ✓ Sí, voy
+              </button>
+              <button type="button" class="attend-card" data-attend="no">
+                ✕ No puedo ir
+              </button>
+            </div>
           </div>
-          <div id="successSummary" class="summary-box"></div>
-          <div class="actions-row">
-            <button id="btnSendWhatsApp" type="button" class="btn-wa">📲 Mandar por WhatsApp</button>
-            <button id="btnCopyLast" type="button" class="btn-ghost">📋 Copiar confirmación</button>
-            <button id="btnNewRsvp" type="button" class="btn-ghost">➕ Cargar otra persona</button>
+
+          <!-- Guest details -->
+          <div class="grid-2">
+            <div class="field">
+              <label for="guestName">Tu nombre y apellido *</label>
+              <input id="guestName" class="input" type="text" required placeholder="Ej: Tomás Martínez" />
+            </div>
+            <div class="field">
+              <label for="guestContact">WhatsApp o Instagram (opcional)</label>
+              <input id="guestContact" class="input" type="text" placeholder="Ej: @tomi.m o 11 5555-1234" />
+            </div>
           </div>
-          <p id="copyFeedback" class="hidden" style="margin:0;font-size:12px;font-weight:700;color:var(--emerald);">✓ Copiado al portapapeles</p>
-        </div>
-      </section>
-    </main>
 
-    <!-- VIEW 2: ORGANIZER RESPONSES PANEL -->
-    <section id="viewResponses" class="hidden fade-up" style="display:flex;flex-direction:column;gap:14px;">
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <p class="kpi-label">Total confirmados</p>
-          <p id="kpiTotal" class="kpi-num" style="color:var(--cyan);">0</p>
+          <div id="attendingOnly" style="display:flex;flex-direction:column;gap:18px;">
+            <hr class="divider" />
+
+            <!-- 2. Dietary Restrictions -->
+            <div>
+              <p class="step-label">2. ¿Tenés alguna restricción alimenticia o alergia? 🍕🎂</p>
+              <p style="margin:0 0 10px;font-size:12px;color:var(--muted);">
+                Elegí todas las que apliquen así preparamos opciones aptas.
+              </p>
+              <div id="dietChips" class="chip-group">
+                <button type="button" class="chip diet-chip active" data-diet="Ninguna">✅ Sin restricciones</button>
+                <button type="button" class="chip diet-chip" data-diet="Celíaco / Sin TACC">🌾 Celíaco / Sin TACC</button>
+                <button type="button" class="chip diet-chip" data-diet="Sin lactosa">🥛 Sin lactosa</button>
+                <button type="button" class="chip diet-chip" data-diet="Vegetariano">🥦 Vegetariano</button>
+                <button type="button" class="chip diet-chip" data-diet="Vegano">🌱 Vegano</button>
+                <button type="button" class="chip diet-chip" data-diet="Alergia a frutos secos / maní">🥜 Alergia a frutos secos / maní</button>
+                <button type="button" class="chip diet-chip" data-diet="Otra alergia / intolerancia">⚠️ Otra alergia / intolerancia</button>
+              </div>
+              <div class="field" style="margin-top:12px;">
+                <label for="dietNotes">Aclaraciones de comida o alergias (opcional)</label>
+                <textarea id="dietNotes" class="textarea" placeholder="Ej: Alergia al huevo o mariscos, no como carne de cerdo..."></textarea>
+              </div>
+            </div>
+
+            <hr class="divider" />
+
+            <!-- Song suggestion -->
+            <div class="field">
+              <label for="songRequest">🎵 ¿Qué tema no puede faltar en la playlist? (opcional)</label>
+              <input id="songRequest" class="input" type="text" placeholder="Ej: Artista - Canción" />
+            </div>
+          </div>
+
+          <!-- Message -->
+          <div class="field">
+            <label for="guestMessage">💬 Dejale un mensaje a Lucho (opcional)</label>
+            <input id="guestMessage" class="input" type="text" placeholder="Ej: ¡Feliz cumple crack! Nos vemos en la pile" />
+          </div>
+
+          <div id="formError" class="error-box hidden"></div>
+
+          <button id="btnSubmit" type="submit" class="btn-primary">🔥 ¡Confirmar asistencia!</button>
         </div>
-        <div class="kpi-card">
-          <p class="kpi-label">Con restricción food</p>
-          <p id="kpiDietary" class="kpi-num" style="color:var(--amber);">0</p>
+      </form>
+
+      <!-- Success Confirmation View -->
+      <div id="successView" class="success-wrap hidden fade-up">
+        <div id="successEmoji" style="font-size:44px;">🎉🏊‍♂️</div>
+        <div>
+          <h3 id="successTitle" style="margin:0;font-size:21px;font-weight:900;"></h3>
+          <p id="successSub" style="margin:5px 0 0;font-size:13px;color:var(--muted);"></p>
         </div>
-        <div class="kpi-card">
-          <p class="kpi-label">No asisten</p>
-          <p id="kpiDeclined" class="kpi-num" style="color:var(--muted);">0</p>
+        <div id="successSummary" class="summary-box"></div>
+        <div class="actions-row">
+          <button id="btnSendWhatsApp" type="button" class="btn-wa">📲 Mandar por WhatsApp</button>
+          <button id="btnCopyLast" type="button" class="btn-ghost">📋 Copiar confirmación</button>
+          <button id="btnNewRsvp" type="button" class="btn-ghost">➕ Cargar otra persona</button>
         </div>
-        <div class="kpi-card">
-          <p class="kpi-label">Temas playlist</p>
-          <p id="kpiSongs" class="kpi-num" style="color:var(--coral);">0</p>
-        </div>
+        <p id="copyFeedback" class="hidden" style="margin:0;font-size:12px;font-weight:700;color:var(--emerald);">✓ Copiado al portapapeles</p>
       </div>
-
-      <div class="dash-two">
-        <div class="card card-pad">
-          <h3 style="margin:0 0 10px;font-size:14px;font-weight:800;">🍽️ Resumen de restricciones alimenticias</h3>
-          <div id="dietaryBreakdown" style="font-size:13px;color:var(--muted);">Todavía no hay confirmaciones.</div>
-        </div>
-        <div class="card card-pad">
-          <h3 style="margin:0 0 10px;font-size:14px;font-weight:800;">🎵 Playlist sugerida</h3>
-          <div id="songsBreakdown" style="font-size:13px;color:var(--muted);">Todavía no hay temas sugeridos.</div>
-        </div>
-      </div>
-
-      <div class="topbar">
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button id="btnCopyAll" type="button" class="btn-primary" style="width:auto;padding:8px 14px;font-size:12px;">📋 Copiar lista</button>
-          <button id="btnExportCsv" type="button" class="btn-ghost">⬇️ Exportar CSV</button>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button id="btnLoadDemo" type="button" class="btn-ghost">✨ Cargar ejemplo</button>
-          <button id="btnClearAll" type="button" class="btn-ghost" style="color:var(--danger);border-color:rgba(248,113,113,0.35);">Borrar lista</button>
-        </div>
-      </div>
-      <p id="exportFeedback" class="hidden" style="margin:0;text-align:center;font-size:12px;font-weight:700;color:var(--emerald);">✓ Resumen copiado al portapapeles</p>
-
-      <div id="responsesList" style="display:flex;flex-direction:column;gap:10px;"></div>
     </section>
-
-  </div>
+  </main>
 
   <script>
     (function () {
-      const DETAILS_KEY = 'lucho17_details_v2';
       const RSVPS_KEY = 'lucho17_rsvps_v1';
-
-      const defaultDetails = {
-        date: 'Martes 8 de Diciembre',
-        time: '12:00 a 19:00 hs',
-        address: 'Quinta el Zorzal, G. Rucci 429, B2804 Campana, Provincia de Buenos Aires',
-        whatsapp: '',
-        note: 'Confirmar asistencia con anticipación así organizamos bien la comida.'
-      };
-
-      let details = readJSON(DETAILS_KEY, defaultDetails);
-      let rsvps = readJSON(RSVPS_KEY, []);
-
       let attendState = 'si';
       let selectedDiets = new Set(['Ninguna']);
       let lastSubmission = null;
@@ -920,68 +673,6 @@
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
       }
-
-      function renderDetails() {
-        document.getElementById('displayDate').textContent = details.date || defaultDetails.date;
-        document.getElementById('displayTime').textContent = details.time || defaultDetails.time;
-        const addr = details.address || defaultDetails.address;
-        document.getElementById('displayAddress').textContent = addr;
-        const mapsLink = document.getElementById('mapsLink');
-        if (mapsLink) {
-          mapsLink.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr);
-        }
-
-        const noteWrap = document.getElementById('displayNoteWrap');
-        if (details.note && details.note.trim()) {
-          document.getElementById('displayNote').textContent = details.note.trim();
-          noteWrap.classList.remove('hidden');
-        } else {
-          noteWrap.classList.add('hidden');
-        }
-
-        document.getElementById('editDate').value = details.date || '';
-        document.getElementById('editTime').value = details.time || '';
-        document.getElementById('editAddress').value = details.address || '';
-        document.getElementById('editWhatsapp').value = details.whatsapp || '';
-        document.getElementById('editNote').value = details.note || '';
-      }
-
-      // Tabs
-      const tabInvite = document.getElementById('tabInvite');
-      const tabResponses = document.getElementById('tabResponses');
-      const viewInvite = document.getElementById('viewInvite');
-      const viewResponses = document.getElementById('viewResponses');
-
-      function setTab(name) {
-        const isInvite = name === 'invite';
-        viewInvite.classList.toggle('hidden', !isInvite);
-        viewResponses.classList.toggle('hidden', isInvite);
-        tabInvite.classList.toggle('active', isInvite);
-        tabResponses.classList.toggle('active', !isInvite);
-        tabInvite.setAttribute('aria-selected', String(isInvite));
-        tabResponses.setAttribute('aria-selected', String(!isInvite));
-        if (!isInvite) renderResponses();
-      }
-
-      tabInvite.addEventListener('click', () => setTab('invite'));
-      tabResponses.addEventListener('click', () => setTab('responses'));
-
-      // Editor
-      const editorPanel = document.getElementById('editorPanel');
-      document.getElementById('btnToggleEdit').addEventListener('click', () => editorPanel.classList.toggle('hidden'));
-      document.getElementById('btnCloseEdit').addEventListener('click', () => editorPanel.classList.add('hidden'));
-      document.getElementById('btnSaveDetails').addEventListener('click', () => {
-        details = {
-          date: document.getElementById('editDate').value.trim() || defaultDetails.date,
-          time: document.getElementById('editTime').value.trim() || defaultDetails.time,
-          address: document.getElementById('editAddress').value.trim() || defaultDetails.address,
-          whatsapp: document.getElementById('editWhatsapp').value.replace(/[^\d]/g, ''),
-          note: document.getElementById('editNote').value.trim()
-        };
-        writeJSON(DETAILS_KEY, details);
-        renderDetails();
-        editorPanel.classList.add('hidden');
-      });
 
       // Attendance
       const attendCards = document.querySelectorAll('.attend-card');
@@ -1058,11 +749,27 @@
         return lines.join('\n');
       }
 
+      async function saveRsvp(entry) {
+        // Save locally for static hosting / browser preview
+        const current = readJSON(RSVPS_KEY, []);
+        current.unshift(entry);
+        writeJSON(RSVPS_KEY, current);
+
+        // Also persist to local Node server API if available
+        try {
+          await fetch('./api/rsvps', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(entry)
+          });
+        } catch {}
+      }
+
       const form = document.getElementById('rsvpForm');
       const formError = document.getElementById('formError');
       const successView = document.getElementById('successView');
 
-      form.addEventListener('submit', (e) => {
+      form.addEventListener('submit', async (e) => {
         e.preventDefault();
         formError.classList.add('hidden');
 
@@ -1089,10 +796,8 @@
           message: document.getElementById('guestMessage').value.trim()
         };
 
-        rsvps.unshift(entry);
-        writeJSON(RSVPS_KEY, rsvps);
+        await saveRsvp(entry);
         lastSubmission = entry;
-        updateBadge();
 
         document.getElementById('successEmoji').textContent = going ? '🔥🏊‍♂️' : '💛';
         document.getElementById('successTitle').textContent = going
@@ -1126,10 +831,7 @@
       document.getElementById('btnSendWhatsApp').addEventListener('click', () => {
         if (!lastSubmission) return;
         const text = encodeURIComponent(formatMessage(lastSubmission));
-        const url = details.whatsapp
-          ? `https://wa.me/${details.whatsapp}?text=${text}`
-          : `https://wa.me/?text=${text}`;
-        window.open(url, '_blank', 'noopener,noreferrer');
+        window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
       });
 
       document.getElementById('btnCopyLast').addEventListener('click', async () => {
@@ -1164,193 +866,7 @@
         }
       }
 
-      function updateBadge() {
-        document.getElementById('badgeCount').textContent = String(rsvps.length);
-      }
-
-      function renderResponses() {
-        updateBadge();
-        const confirmed = rsvps.filter(r => r.attending);
-        const declined = rsvps.filter(r => !r.attending);
-        const totalPeople = confirmed.length;
-        const withDiet = confirmed.filter(r => (r.diets || []).some(d => d !== 'Ninguna') || Boolean(r.dietNotes));
-        const songs = confirmed.filter(r => r.songRequest);
-
-        document.getElementById('kpiTotal').textContent = String(totalPeople);
-        document.getElementById('kpiDietary').textContent = String(withDiet.length);
-        document.getElementById('kpiDeclined').textContent = String(declined.length);
-        document.getElementById('kpiSongs').textContent = String(songs.length);
-
-        const dietBox = document.getElementById('dietaryBreakdown');
-        if (confirmed.length === 0) {
-          dietBox.innerHTML = 'Todavía no hay confirmaciones.';
-        } else if (withDiet.length === 0) {
-          dietBox.innerHTML = '<span style="color:var(--emerald);font-weight:700;">✅ Ningún confirmado tiene restricciones alimenticias.</span>';
-        } else {
-          const counts = {};
-          withDiet.forEach(r => {
-            (r.diets || []).filter(d => d !== 'Ninguna').forEach(d => {
-              counts[d] = (counts[d] || 0) + 1;
-            });
-          });
-          let html = Object.entries(counts)
-            .map(([k, v]) => `<div class="row-stat"><span style="color:var(--text);font-weight:700;">${esc(k)}</span><span class="tag-diet">${v}</span></div>`)
-            .join('');
-          const notes = withDiet.filter(r => r.dietNotes);
-          if (notes.length) {
-            html += `<div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;">${notes.map(r => `<div style="font-size:12px;color:var(--text);"><strong style="color:var(--amber);">• ${esc(r.guestName)}:</strong> ${esc(r.dietNotes)}</div>`).join('')}</div>`;
-          }
-          dietBox.innerHTML = html;
-        }
-
-        const songBox = document.getElementById('songsBreakdown');
-        if (songs.length === 0) {
-          songBox.innerHTML = 'Todavía no hay temas sugeridos.';
-        } else {
-          songBox.innerHTML = songs
-            .map(r => `<div class="row-stat"><span style="color:var(--text);font-weight:600;">🎵 ${esc(r.songRequest)}</span><span style="font-size:11px;color:var(--muted);">${esc(r.guestName)}</span></div>`)
-            .join('');
-        }
-
-        const listEl = document.getElementById('responsesList');
-        if (rsvps.length === 0) {
-          listEl.innerHTML = `
-            <div class="card card-pad" style="text-align:center;">
-              <p style="margin:0;font-size:28px;">🏊‍♂️</p>
-              <p style="margin:6px 0 4px;font-weight:800;">Todavía no hay respuestas</p>
-              <p style="margin:0;font-size:12px;color:var(--muted);">Completá el cuestionario o tocá "Cargar ejemplo" para ver cómo se organiza la lista.</p>
-            </div>
-          `;
-          return;
-        }
-
-        listEl.innerHTML = rsvps.map(r => {
-          const hasDiet = r.attending && ((r.diets || []).some(d => d !== 'Ninguna') || Boolean(r.dietNotes));
-          return `
-            <div class="guest-card">
-              <div class="guest-head">
-                <div>
-                  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-                    <strong style="font-size:15px;">${esc(r.guestName)}</strong>
-                    ${r.attending ? '<span class="tag-ok">✓ Va</span>' : '<span class="tag-no">No va</span>'}
-                    ${hasDiet ? '<span class="tag-diet">🍽️ Restricción</span>' : ''}
-                  </div>
-                  <p style="margin:3px 0 0;font-size:12px;color:var(--muted);">
-                    ${r.guestContact ? `${esc(r.guestContact)} · ` : ''}${esc(r.createdAt)}
-                  </p>
-                </div>
-                <button type="button" class="btn-ghost del-btn" data-id="${esc(r.id)}" style="padding:5px 9px;" title="Eliminar">🗑️</button>
-              </div>
-              ${r.attending ? `
-                <div style="padding:9px 11px;border-radius:12px;background:rgba(7,19,31,0.65);border:1px solid var(--border);font-size:12px;">
-                  <strong style="color:var(--muted);">Comida:</strong>
-                  <span style="${hasDiet ? 'color:var(--amber);font-weight:800;' : 'color:var(--text);'}">${esc((r.diets || ['Ninguna']).join(', '))}</span>
-                  ${r.dietNotes ? ` — ${esc(r.dietNotes)}` : ''}
-                </div>
-                ${r.songRequest ? `<p style="margin:0;font-size:12px;color:var(--cyan);">🎵 ${esc(r.songRequest)}</p>` : ''}
-              ` : ''}
-              ${r.message ? `<p style="margin:0;font-size:12px;font-style:italic;color:var(--muted);">💬 "${esc(r.message)}"</p>` : ''}
-            </div>
-          `;
-        }).join('');
-
-        listEl.querySelectorAll('.del-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            rsvps = rsvps.filter(x => x.id !== btn.dataset.id);
-            writeJSON(RSVPS_KEY, rsvps);
-            renderResponses();
-          });
-        });
-      }
-
-      document.getElementById('btnCopyAll').addEventListener('click', async () => {
-        const confirmed = rsvps.filter(r => r.attending);
-        const total = confirmed.length;
-        const lines = [
-          `🏊‍♂️ *Lista Cumple 17 de Lucho*`,
-          `📅 ${details.date} · ⏰ ${details.time}`,
-          `👥 Confirmados: ${total}`,
-          ``
-        ];
-        rsvps.forEach((r, i) => {
-          if (r.attending) {
-            const food = (r.diets || ['Ninguna']).join(', ') + (r.dietNotes ? ` - ${r.dietNotes}` : '');
-            lines.push(`${i + 1}. ✅ ${r.guestName} | Comida: ${food}`);
-          } else {
-            lines.push(`${i + 1}. ❌ ${r.guestName} (No va)`);
-          }
-        });
-        await copyText(lines.join('\n'));
-        const fb = document.getElementById('exportFeedback');
-        fb.classList.remove('hidden');
-        setTimeout(() => fb.classList.add('hidden'), 2400);
-      });
-
-      document.getElementById('btnExportCsv').addEventListener('click', () => {
-        const headers = ['Fecha', 'Asiste', 'Nombre', 'Contacto', 'Restricciones', 'Detalle_Comida', 'Cancion', 'Mensaje'];
-        const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-        const rows = rsvps.map(r => [
-          r.createdAt, r.attending ? 'Si' : 'No', r.guestName, r.guestContact,
-          (r.diets || []).join(' / '),
-          r.dietNotes, r.songRequest, r.message
-        ].map(q).join(','));
-        const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'invitados-lucho-17.csv';
-        a.click();
-        URL.revokeObjectURL(url);
-      });
-
-      document.getElementById('btnLoadDemo').addEventListener('click', () => {
-        const demo = [
-          {
-            id: 'd1', createdAt: 'Hoy 12:05', attending: true,
-            guestName: 'Tomás Martínez', guestContact: '@tomi.m',
-            diets: ['Celíaco / Sin TACC'],
-            dietNotes: 'Necesito opción sin TACC.',
-            songRequest: 'Duki - Givenchy',
-            message: '¡Feliz cumple 17 Lucho! Se re pica la pile'
-          },
-          {
-            id: 'd2', createdAt: 'Hoy 12:18', attending: true,
-            guestName: 'Valentina Ríos', guestContact: '11 6204-3310',
-            diets: ['Vegetariano'],
-            dietNotes: 'No como carne ni pollo.',
-            songRequest: 'Emilia - La_Original.mp3',
-            message: '¡Ahí estoy de una!'
-          },
-          {
-            id: 'd3', createdAt: 'Hoy 12:30', attending: true,
-            guestName: 'Santi Gómez', guestContact: '@santig',
-            diets: ['Ninguna'],
-            dietNotes: '',
-            songRequest: 'Wos - Arrancármelo',
-            message: '¡Crack total, feliz cumple!'
-          },
-          {
-            id: 'd4', createdAt: 'Hoy 12:41', attending: false,
-            guestName: 'Mati Fernández', guestContact: '',
-            diets: [], dietNotes: '', songRequest: '',
-            message: 'Justo viajo ese finde, pasenla increíble!'
-          }
-        ];
-        rsvps = [...demo, ...rsvps.filter(x => !String(x.id).startsWith('d'))];
-        writeJSON(RSVPS_KEY, rsvps);
-        renderResponses();
-      });
-
-      document.getElementById('btnClearAll').addEventListener('click', () => {
-        if (!rsvps.length) return;
-        rsvps = [];
-        writeJSON(RSVPS_KEY, rsvps);
-        renderResponses();
-      });
-
-      renderDetails();
       syncDietUI();
-      updateBadge();
 
       // Auto-start background music as soon as the screen moves or user interacts
       const audio = document.getElementById('bgAudio');
@@ -1369,9 +885,7 @@
           await audio.play();
           audioStarted = true;
           stopListening();
-        } catch {
-          // Browser still waiting for a direct gesture; keep listeners active
-        }
+        } catch {}
       }
 
       attemptStart();

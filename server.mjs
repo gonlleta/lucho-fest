@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = 8717;
+const DATA_FILE = path.join(__dirname, 'rsvps.json');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -20,12 +21,75 @@ const MIME = {
   '.ico': 'image/x-icon'
 };
 
+function readRsvps() {
+  try {
+    if (!fs.existsSync(DATA_FILE)) return [];
+    const parsed = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeRsvps(list) {
+  fs.writeFileSync(DATA_FILE, JSON.stringify(list, null, 2), 'utf8');
+}
+
+function sendJson(res, status, data) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(data));
+}
+
 const server = http.createServer((req, res) => {
   const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+
+  // Simple local RSVP API for admin.html
+  if (urlPath === '/api/rsvps' && req.method === 'GET') {
+    return sendJson(res, 200, readRsvps());
+  }
+
+  if (urlPath === '/api/rsvps' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => {
+      body += chunk;
+      if (body.length > 100_000) req.destroy();
+    });
+    req.on('end', () => {
+      try {
+        const entry = JSON.parse(body);
+        const list = readRsvps();
+        list.unshift(entry);
+        writeRsvps(list);
+        sendJson(res, 201, entry);
+      } catch {
+        sendJson(res, 400, { error: 'Invalid JSON' });
+      }
+    });
+    return;
+  }
+
+  if (urlPath === '/api/rsvps' && req.method === 'DELETE') {
+    writeRsvps([]);
+    return sendJson(res, 200, { ok: true });
+  }
+
+  if (urlPath.startsWith('/api/rsvps/') && req.method === 'DELETE') {
+    const id = urlPath.slice('/api/rsvps/'.length);
+    const list = readRsvps().filter(item => item.id !== id);
+    writeRsvps(list);
+    return sendJson(res, 200, { ok: true });
+  }
+
+  // Shortcut /admin -> /admin.html
+  if (urlPath === '/admin' || urlPath === '/admin/') {
+    res.writeHead(302, { Location: '/admin.html' });
+    return res.end();
+  }
+
   const relPath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
   const filePath = path.resolve(__dirname, relPath);
 
-  if (!filePath.startsWith(__dirname)) {
+  if (!filePath.startsWith(__dirname) || path.basename(filePath) === 'rsvps.json') {
     res.writeHead(403);
     return res.end('Forbidden');
   }
