@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin — Respuestas Cumple 17 de Lucho</title>
+  <title>Admin — Respuestas Cumple 17 de Toni y Lucho</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     :root {
@@ -299,7 +299,7 @@
     <form id="loginForm" class="login-card">
       <div style="font-size:36px;">🔐</div>
       <div>
-        <h1 style="margin:0;font-size:21px;font-weight:900;">Acceso Admin — LUCHO #17</h1>
+        <h1 style="margin:0;font-size:21px;font-weight:900;">Acceso Admin — TONI Y LUCHO #17</h1>
         <p style="margin:5px 0 0;font-size:13px;color:var(--muted);">Ingresá la contraseña para ver las confirmaciones y restricciones alimenticias.</p>
       </div>
       <input id="adminPassword" class="input" type="password" placeholder="Contraseña de admin" autocomplete="current-password" required />
@@ -313,7 +313,7 @@
   <div id="dashboardView" class="container hidden">
     <header class="header-card">
       <div>
-        <h1 class="header-title">🔐 Panel Admin — LUCHO #17</h1>
+        <h1 class="header-title">🔐 Panel Admin — TONI Y LUCHO #17</h1>
         <p class="header-sub">Martes 8 de Diciembre · 12:00 a 19:00 hs · Quinta el Zorzal, Campana</p>
         <span id="storageBadge" class="status-pill">⏳ Conectando...</span>
       </div>
@@ -721,7 +721,7 @@
       document.getElementById('btnCopyAll').addEventListener('click', async () => {
         const confirmed = rsvps.filter(r => r.attending);
         const lines = [
-          `🏊‍♂️ *Lista Cumple 17 de Lucho*`,
+          `🏊‍♂️ *Lista Cumple 17 de Toni y Lucho*`,
           `📅 Martes 8 de Diciembre · ⏰ 12:00 a 19:00 hs`,
           `👥 Confirmados: ${confirmed.length}`,
           ``
@@ -751,7 +751,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'invitados-lucho-17.csv';
+        a.download = 'invitados-toni-y-lucho-17.csv';
         a.click();
         URL.revokeObjectURL(url);
       });
