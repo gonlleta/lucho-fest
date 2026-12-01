@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { Redis } from '@upstash/redis';
-import { put, list, del, get } from '@vercel/blob';
+import * as vercelBlob from '@vercel/blob';
+import { neon } from '@neondatabase/serverless';
 
 const REDIS_KEY = 'lucho17:rsvps';
 const BLOB_PREFIX = 'lucho17-rsvps/';
@@ -19,35 +20,75 @@ function isAuthorized(request) {
 }
 
 function getRedisClient() {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  let url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  let token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+
+  // Support custom env prefixes configured in Vercel Marketplace (e.g. STORAGE_REST_API_URL)
+  if (!url || !token) {
+    for (const key of Object.keys(process.env)) {
+      if (key.endsWith('_REST_API_URL') || key.endsWith('_REDIS_REST_URL')) {
+        const prefix = key.replace(/_URL$/, '');
+        const candidateUrl = process.env[key];
+        const candidateToken = process.env[`${prefix}_TOKEN`];
+        if (candidateUrl && candidateToken) {
+          url = candidateUrl;
+          token = candidateToken;
+          break;
+        }
+      }
+    }
+  }
+
   if (!url || !token) return null;
   return new Redis({ url, token });
 }
 
 function hasBlobStorage() {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+}
+
+function getPostgresClient() {
+  const conn = process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_URL_NON_POOLING;
+  if (!conn) return null;
+  return neon(conn);
+}
+
+async function ensurePgTable(sql) {
+  await sql`
+    CREATE TABLE IF NOT EXISTS lucho17_rsvps (
+      id TEXT PRIMARY KEY,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      data JSONB NOT NULL
+    )
+  `;
 }
 
 async function readBlobJson(blob) {
-  try {
-    const priv = await get(blob.pathname, { access: 'private' });
-    if (priv && priv.statusCode === 200 && priv.stream) {
-      const text = await new Response(priv.stream).text();
-      return JSON.parse(text);
+  if (typeof vercelBlob.get === 'function') {
+    for (const access of ['private', 'public']) {
+      try {
+        const res = await vercelBlob.get(blob.pathname, { access, useCache: false });
+        if (res && res.statusCode === 200 && res.stream) {
+          const text = await new Response(res.stream).text();
+          return JSON.parse(text);
+        }
+      } catch {}
     }
-  } catch {}
+  }
+
   try {
-    const pub = await get(blob.pathname, { access: 'public' });
-    if (pub && pub.statusCode === 200 && pub.stream) {
-      const text = await new Response(pub.stream).text();
-      return JSON.parse(text);
-    }
-  } catch {}
-  try {
-    const res = await fetch(blob.url);
+    const headers = process.env.BLOB_READ_WRITE_TOKEN
+      ? { Authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}` }
+      : {};
+    const res = await fetch(blob.url, { headers, cache: 'no-store' });
     if (res.ok) return await res.json();
   } catch {}
+
+  try {
+    const res = await fetch(blob.url, { cache: 'no-store' });
+    if (res.ok) return await res.json();
+  } catch {}
+
   return null;
 }
 
@@ -61,8 +102,16 @@ async function loadAllRsvps() {
     return { configured: true, backend: 'redis', items };
   }
 
+  const sql = getPostgresClient();
+  if (sql) {
+    await ensurePgTable(sql);
+    const rows = await sql`SELECT data FROM lucho17_rsvps ORDER BY created_at DESC`;
+    const items = rows.map(r => (typeof r.data === 'string' ? JSON.parse(r.data) : r.data)).filter(Boolean);
+    return { configured: true, backend: 'postgres', items };
+  }
+
   if (hasBlobStorage()) {
-    const { blobs } = await list({ prefix: BLOB_PREFIX });
+    const { blobs } = await vercelBlob.list({ prefix: BLOB_PREFIX });
     const sorted = [...blobs].sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
     const parsed = await Promise.all(sorted.map(readBlobJson));
     return { configured: true, backend: 'blob', items: parsed.filter(Boolean) };
@@ -78,13 +127,32 @@ async function saveRsvpEntry(entry) {
     return { configured: true, backend: 'redis' };
   }
 
+  const sql = getPostgresClient();
+  if (sql) {
+    await ensurePgTable(sql);
+    await sql`
+      INSERT INTO lucho17_rsvps (id, data)
+      VALUES (${entry.id}, ${JSON.stringify(entry)}::jsonb)
+      ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data
+    `;
+    return { configured: true, backend: 'postgres' };
+  }
+
   if (hasBlobStorage()) {
     const key = `${BLOB_PREFIX}${entry.id}.json`;
     const payload = JSON.stringify(entry);
     try {
-      await put(key, payload, { access: 'private', contentType: 'application/json', addRandomSuffix: false });
+      await vercelBlob.put(key, payload, {
+        access: 'public',
+        contentType: 'application/json',
+        addRandomSuffix: false
+      });
     } catch {
-      await put(key, payload, { access: 'public', contentType: 'application/json', addRandomSuffix: false });
+      await vercelBlob.put(key, payload, {
+        access: 'private',
+        contentType: 'application/json',
+        addRandomSuffix: false
+      });
     }
     return { configured: true, backend: 'blob' };
   }
@@ -108,14 +176,25 @@ async function deleteRsvpEntries(id) {
     return { configured: true };
   }
 
-  if (hasBlobStorage()) {
-    const { blobs } = await list({ prefix: BLOB_PREFIX });
+  const sql = getPostgresClient();
+  if (sql) {
+    await ensurePgTable(sql);
     if (!id) {
-      if (blobs.length) await del(blobs.map(b => b.url));
+      await sql`DELETE FROM lucho17_rsvps`;
+    } else {
+      await sql`DELETE FROM lucho17_rsvps WHERE id = ${id}`;
+    }
+    return { configured: true };
+  }
+
+  if (hasBlobStorage()) {
+    const { blobs } = await vercelBlob.list({ prefix: BLOB_PREFIX });
+    if (!id) {
+      if (blobs.length) await vercelBlob.del(blobs.map(b => b.url));
       return { configured: true };
     }
     const target = blobs.find(b => b.pathname === `${BLOB_PREFIX}${id}.json`);
-    if (target) await del(target.url);
+    if (target) await vercelBlob.del(target.url);
     return { configured: true };
   }
 
@@ -134,7 +213,7 @@ export async function GET(request) {
     });
   } catch (err) {
     console.error('[api/rsvps GET]', err);
-    return Response.json({ error: 'Error al leer respuestas' }, { status: 500 });
+    return Response.json({ error: 'Error al leer respuestas', detail: String(err?.message || err) }, { status: 500 });
   }
 }
 
@@ -159,10 +238,10 @@ export async function POST(request) {
     };
 
     const result = await saveRsvpEntry(entry);
-    return Response.json({ ok: true, configured: result.configured, entry }, { status: 201 });
+    return Response.json({ ok: true, configured: result.configured, backend: result.backend, entry }, { status: 201 });
   } catch (err) {
     console.error('[api/rsvps POST]', err);
-    return Response.json({ error: 'Error al guardar respuesta' }, { status: 500 });
+    return Response.json({ error: 'Error al guardar respuesta', detail: String(err?.message || err) }, { status: 500 });
   }
 }
 
@@ -177,6 +256,6 @@ export async function DELETE(request) {
     return Response.json({ ok: true, configured: result.configured }, { status: 200 });
   } catch (err) {
     console.error('[api/rsvps DELETE]', err);
-    return Response.json({ error: 'Error al eliminar' }, { status: 500 });
+    return Response.json({ error: 'Error al eliminar', detail: String(err?.message || err) }, { status: 500 });
   }
 }
